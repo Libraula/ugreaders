@@ -6,12 +6,14 @@ import { formatPrice } from "@/lib/data/comics";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/contexts/ToastContext";
+import { CreditCard, Package, ShoppingCart, ArrowLeft, Lock, ChevronLeft, ChevronRight, Check } from "lucide-react";
 
 export default function CheckoutPage() {
   const { items, subtotal, clear } = useCart();
   const [processing, setProcessing] = useState(false);
   const [message, setMessage] = useState<string>("");
   const [paymentMethod, setPaymentMethod] = useState<'mobile_money' | 'cash_on_delivery'>('mobile_money');
+  const [currentStep, setCurrentStep] = useState(1);
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -20,6 +22,37 @@ export default function CheckoutPage() {
     district: "",
     landmark: "",
   });
+
+  const steps = [
+    { id: 1, title: "Shipping Info", icon: Package },
+    { id: 2, title: "Payment Method", icon: CreditCard },
+    { id: 3, title: "Order Summary", icon: ShoppingCart }
+  ];
+
+  const isStepValid = (step: number) => {
+    switch (step) {
+      case 1:
+        return form.name && form.email && form.phone && form.region && form.district && form.landmark;
+      case 2:
+        return paymentMethod;
+      case 3:
+        return items.length > 0;
+      default:
+        return false;
+    }
+  };
+
+  const nextStep = () => {
+    if (currentStep < 3 && isStepValid(currentStep)) {
+      setCurrentStep(currentStep + 1);
+    }
+  };
+
+  const prevStep = () => {
+    if (currentStep > 1) {
+      setCurrentStep(currentStep - 1);
+    }
+  };
 
   // Uganda regions and cities data
   const regions = [
@@ -185,190 +218,355 @@ export default function CheckoutPage() {
     
     await handleMobileMoneyPayment();
     return;
-
-    // Legacy cash on delivery code (disabled)
-    /*
-    try {
-      setProcessing(true);
-      const customer = {
-        name: form.name.trim(),
-        email: form.email,
-        phone: form.phone,
-        address: {
-          line1: form.landmark, // Delivery address is the nearest landmark
-          district: form.district,
-          landmark: form.landmark,
-        },
-      };
-
-      const res = await fetch("/api/checkout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ items, customer }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (res.ok && data.url) {
-        // Let external checkout handle redirect
-        window.location.href = data.url;
-        return;
-      }
-
-      // Fallback: locally persist order via Service Worker and localStorage
-      const order = {
-        id: crypto.randomUUID(),
-        date: new Date().toISOString(),
-        items,
-        subtotal,
-        customer,
-        status: "placed",
-      };
-      try {
-        if (navigator?.serviceWorker?.controller) {
-          navigator.serviceWorker.controller.postMessage({ type: "SAVE_ORDER", payload: order });
-        }
-      } catch {}
-      try {
-        const prev = JSON.parse(localStorage.getItem("orders") || "[]");
-        localStorage.setItem("orders", JSON.stringify([order, ...prev]));
-      } catch {}
-
-      clear();
-      success("Order placed!", "Your order has been placed successfully. You will receive a confirmation shortly.");
-      router.push("/success");
-    } catch (e) {
-      setMessage("Checkout failed. Please try again.");
-    } finally {
-      setProcessing(false);
-    }
-    */
   };
 
   return (
-    <main className="comic-page mx-auto max-w-6xl px-4 py-10 grid grid-cols-1 lg:grid-cols-3 gap-8">
-      <section className="lg:col-span-2 space-y-4">
-        <h1 className="text-4xl font-black comic-title text-foreground transform -rotate-1 mb-6">💳 CHECKOUT TIME!</h1>
-        {message ? (
-          <div className="comic-speech-bubble bg-destructive/20 border-2 border-destructive text-destructive px-6 py-4 text-sm transform rotate-1">{message}</div>
-        ) : null}
-        <form className="comic-panel p-6 grid grid-cols-1 sm:grid-cols-2 gap-4 transform rotate-1 hover:rotate-0 transition-transform" onSubmit={(e) => e.preventDefault()}>
-          <input
-            className="sm:col-span-2 rounded-lg border-2 border-border bg-background px-4 py-3 font-bold text-foreground placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
-            placeholder="Full name (e.g., Peter Parker)"
-            required
-            value={form.name}
-            onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-          />
-          <input
-            className="sm:col-span-2 rounded-lg border-2 border-border bg-background px-4 py-3 font-bold text-foreground placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
-            placeholder="Email (hero@example.com)"
-            type="email"
-            required
-            value={form.email}
-            onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
-          />
-          <input
-            className="sm:col-span-2 rounded-lg border-2 border-border bg-background px-4 py-3 font-bold text-foreground placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
-            placeholder="Phone (Uganda +2567XXXXXXXX)"
-            required
-            value={form.phone}
-            onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))}
-          />
-          <select
-            className="rounded-lg border-2 border-border bg-background px-4 py-3 font-bold text-foreground focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
-            required
-            value={form.region}
-            onChange={handleRegionChange}
+    <main className="min-h-screen bg-gradient-to-br from-background via-background to-muted/20">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 lg:py-8">
+        {/* Header */}
+        <div className="flex items-center gap-4 mb-8">
+          <Link 
+            href="/cart" 
+            className="inline-flex items-center gap-2 text-muted-foreground hover:text-primary transition-all duration-200 group"
           >
-            {regions.map((region) => (
-              <option key={region.id} value={region.id} disabled={region.id === ''}>
-                {region.label}
-              </option>
-            ))}
-          </select>
-          <select
-            className="rounded-lg border-2 border-border bg-background px-4 py-3 font-bold text-foreground focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
-            required
-            value={form.district}
-            onChange={(e) => setForm((f) => ({ ...f, district: e.target.value }))}
-          >
-            <option value="" disabled>Select your district/city</option>
-            {form.region && regions.find(r => r.id === form.region)?.cities.map((city) => (
-              <option key={city.id} value={city.id}>
-                {city.label}
-              </option>
-            ))}
-          </select>
-          <input
-            className="rounded-lg border-2 border-border bg-background px-4 py-3 font-bold text-foreground placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
-            placeholder="Nearest landmark (Comic delivery address!)"
-            required
-            value={form.landmark}
-            onChange={(e) => setForm((f) => ({ ...f, landmark: e.target.value }))}
-          />
-        </form>
+            <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
+            <span className="text-sm font-medium">Back to Cart</span>
+          </Link>
+        </div>
         
-        {/* Payment Method Selection */}
-        <div className="comic-panel p-6 mt-6 transform -rotate-1 hover:rotate-0 transition-transform">
-          <h3 className="text-xl font-black comic-title text-foreground mb-4">💳 CHOOSE YOUR POWER!</h3>
-          <div className="space-y-4">
-            <label className="flex items-center space-x-4 cursor-pointer comic-speech-bubble bg-primary/10 border-2 border-primary rounded-2xl p-4 hover:bg-primary/20 transition-all">
-              <input
-                type="radio"
-                name="paymentMethod"
-                value="mobile_money"
-                checked={paymentMethod === 'mobile_money'}
-                onChange={(e) => setPaymentMethod(e.target.value as 'mobile_money')}
-                className="text-primary scale-125"
-              />
-              <div>
-                <div className="font-black text-sm text-foreground">📱 Uganda Mobile Money</div>
-                <div className="text-xs text-muted-foreground font-bold">Pay with MTN Money or Airtel Money - INSTANT!</div>
-              </div>
-            </label>
-            <label className="flex items-center space-x-4 cursor-not-allowed opacity-50 comic-speech-bubble bg-muted/10 border-2 border-muted rounded-2xl p-4">
-              <input
-                type="radio"
-                name="paymentMethod"
-                value="cash_on_delivery"
-                checked={false}
-                disabled={true}
-                className="text-muted-foreground cursor-not-allowed scale-125"
-              />
-              <div>
-                <div className="font-black text-sm text-muted-foreground">💵 Cash on Delivery</div>
-                <div className="text-xs text-muted-foreground font-bold">Currently unavailable - Mobile Money payments only</div>
-              </div>
-            </label>
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-10">
+          <div className="flex items-center gap-3">
+            <div className="p-2 bg-primary/10 rounded-xl">
+              <CreditCard className="w-6 h-6 text-primary" />
+            </div>
+            <div>
+              <h1 className="text-3xl sm:text-4xl font-bold text-foreground">Checkout</h1>
+              <p className="text-sm text-muted-foreground mt-1">
+                Complete your physical comic purchase
+              </p>
+            </div>
           </div>
         </div>
-      </section>
-
-      <aside className="comic-panel h-fit p-6 transform rotate-1 hover:rotate-0 transition-transform">
-        <h2 className="text-2xl font-black comic-title text-foreground mb-4">📜 ORDER SUMMARY</h2>
-        <ul className="mt-4 space-y-3 text-sm">
-          {items.map((i) => (
-            <li key={i.id} className="flex justify-between items-center p-2 bg-muted/20 rounded-lg border border-border">
-              <span className="font-bold text-foreground">
-                {i.name} × {i.qty}
-              </span>
-              <span className="font-black text-primary">{formatPrice(i.price * i.qty)}</span>
-            </li>
-          ))}
-        </ul>
-        <div className="mt-6 p-4 bg-primary/10 rounded-lg border-2 border-primary flex justify-between items-center">
-          <span className="text-lg font-black text-foreground">💰 TOTAL POWER:</span>
-          <span className="text-2xl font-black comic-title text-primary">{formatPrice(subtotal)}</span>
+        
+        {/* Step Indicator - Mobile Only */}
+        <div className="lg:hidden mb-8">
+          <div className="flex items-center justify-center mb-4 px-4">
+            {steps.map((step, index) => {
+              const Icon = step.icon;
+              const isActive = currentStep === step.id;
+              const isCompleted = currentStep > step.id;
+              return (
+                <div key={step.id} className="flex items-center">
+                  <div className={`flex items-center justify-center w-10 h-10 rounded-full border-2 transition-all ${
+                    isCompleted 
+                      ? 'bg-primary border-primary text-primary-foreground' 
+                      : isActive 
+                      ? 'border-primary bg-primary/10 text-primary'
+                      : 'border-muted-foreground/30 text-muted-foreground'
+                  }`}>
+                    {isCompleted ? <Check className="w-5 h-5" /> : <Icon className="w-5 h-5" />}
+                  </div>
+                  {index < steps.length - 1 && (
+                    <div className={`w-12 h-0.5 mx-2 ${
+                      isCompleted ? 'bg-primary' : 'bg-muted-foreground/30'
+                    }`} />
+                  )}
+                </div>
+              );
+            })}
+          </div>
+          <div className="text-center">
+            <h2 className="text-lg font-semibold text-foreground">{steps[currentStep - 1].title}</h2>
+            <p className="text-sm text-muted-foreground">Step {currentStep} of {steps.length}</p>
+          </div>
         </div>
-        <button
-          disabled={processing || items.length === 0}
-          onClick={onPay}
-          className="comic-button mt-6 w-full bg-primary hover:bg-primary/80 text-primary-foreground font-black px-6 py-4 rounded-lg border-4 border-border shadow-lg transform hover:scale-105 transition-all duration-200 text-lg"
-        >
-          {processing ? "⚡ PROCESSING..." : "💱 PAY WITH MOBILE MONEY!"}
-        </button>
-        <p className="text-xs text-muted-foreground font-bold mt-4 p-2 bg-muted/10 rounded-lg border border-border text-center">🔒 No account required. Your comic order is saved securely!</p>
-        <Link className="comic-button mt-4 inline-block bg-muted hover:bg-muted/80 text-muted-foreground font-black px-4 py-2 rounded-lg border-2 border-border shadow-md transform hover:scale-105 transition-all duration-200 text-sm text-center w-full" href="/cart">⬅️ BACK TO COLLECTION</Link>
-      </aside>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <section className="lg:col-span-2 space-y-8">
+            {message && (
+              <div className="bg-destructive/10 border border-destructive/20 rounded-xl p-4 shadow-sm">
+                <p className="text-destructive text-sm font-medium">{message}</p>
+              </div>
+            )}
+
+            {/* Shipping Information */}
+            <div className={`bg-card/50 backdrop-blur-sm rounded-2xl border border-border/50 shadow-lg overflow-hidden ${
+              currentStep !== 1 ? 'lg:block hidden' : ''
+            }`}>
+              <div className="p-6 border-b border-border/50">
+                <h2 className="text-xl font-semibold text-foreground flex items-center gap-3">
+                  <div className="p-2 bg-primary/10 rounded-lg">
+                    <Package className="w-5 h-5 text-primary" />
+                  </div>
+                  <div>
+                    <span>Shipping Information</span>
+                    <p className="text-sm text-muted-foreground font-normal mt-1">
+                      We'll deliver your physical comic books to this address
+                    </p>
+                  </div>
+                </h2>
+              </div>
+              
+              <form className="p-6 grid grid-cols-1 sm:grid-cols-2 gap-6" onSubmit={(e) => e.preventDefault()}>
+                <div className="sm:col-span-2">
+                  <label className="block text-sm font-medium text-foreground mb-2">Full Name</label>
+                  <input
+                    className="w-full rounded-xl border border-border/50 bg-background/50 px-4 py-3 text-foreground placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/10 transition-all hover:border-border"
+                    placeholder="Enter your full name"
+                    required
+                    value={form.name}
+                    onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="block text-sm font-medium text-foreground mb-2">Email Address</label>
+                  <input
+                    className="w-full rounded-xl border border-border/50 bg-background/50 px-4 py-3 text-foreground placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/10 transition-all hover:border-border"
+                    placeholder="your.email@example.com"
+                    type="email"
+                    required
+                    value={form.email}
+                    onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="block text-sm font-medium text-foreground mb-2">Phone Number</label>
+                  <input
+                    className="w-full rounded-xl border border-border/50 bg-background/50 px-4 py-3 text-foreground placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/10 transition-all hover:border-border"
+                    placeholder="+256XXXXXXXX"
+                    required
+                    value={form.phone}
+                    onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))}
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-foreground mb-2">Region</label>
+                  <select
+                    className="w-full rounded-xl border border-border/50 bg-background/50 px-4 py-3 text-foreground focus:border-primary focus:ring-2 focus:ring-primary/10 transition-all hover:border-border"
+                    required
+                    value={form.region}
+                    onChange={handleRegionChange}
+                  >
+                    {regions.map((region) => (
+                      <option key={region.id} value={region.id} disabled={region.id === ''}>
+                        {region.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-foreground mb-2">District/City</label>
+                  <select
+                    className="w-full rounded-xl border border-border/50 bg-background/50 px-4 py-3 text-foreground focus:border-primary focus:ring-2 focus:ring-primary/10 transition-all hover:border-border"
+                    required
+                    value={form.district}
+                    onChange={(e) => setForm((f) => ({ ...f, district: e.target.value }))}
+                  >
+                    <option value="" disabled>Select your district/city</option>
+                    {form.region && regions.find(r => r.id === form.region)?.cities.map((city) => (
+                      <option key={city.id} value={city.id}>
+                        {city.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="block text-sm font-medium text-foreground mb-2">Delivery Address</label>
+                  <input
+                    className="w-full rounded-xl border border-border/50 bg-background/50 px-4 py-3 text-foreground placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/10 transition-all hover:border-border"
+                    placeholder="Nearest landmark or detailed address for delivery"
+                    required
+                    value={form.landmark}
+                    onChange={(e) => setForm((f) => ({ ...f, landmark: e.target.value }))}
+                  />
+                </div>
+              </form>
+            </div>
+
+            {/* Payment Method Selection */}
+            <div className={`bg-card/50 backdrop-blur-sm rounded-2xl border border-border/50 shadow-lg overflow-hidden ${
+              currentStep !== 2 ? 'lg:block hidden' : ''
+            }`}>
+              <div className="p-6 border-b border-border/50">
+                <h2 className="text-xl font-semibold text-foreground flex items-center gap-3">
+                  <div className="p-2 bg-primary/10 rounded-lg">
+                    <CreditCard className="w-5 h-5 text-primary" />
+                  </div>
+                  <div>
+                    <span>Payment Method</span>
+                    <p className="text-sm text-muted-foreground font-normal mt-1">
+                      Choose how you'd like to pay for your physical comics
+                    </p>
+                  </div>
+                </h2>
+              </div>
+              
+              <div className="p-6 space-y-4">
+                <label className="flex items-center space-x-4 cursor-pointer bg-gradient-to-r from-primary/5 to-primary/10 border-2 border-primary/20 rounded-2xl p-6 hover:bg-primary/15 hover:border-primary/30 transition-all duration-200 group">
+                  <input
+                    type="radio"
+                    name="paymentMethod"
+                    value="mobile_money"
+                    checked={paymentMethod === 'mobile_money'}
+                    onChange={(e) => setPaymentMethod(e.target.value as 'mobile_money')}
+                    className="text-primary w-5 h-5"
+                  />
+                  <div className="flex-1">
+                    <div className="font-bold text-foreground flex items-center gap-3 mb-2">
+                      <div className="p-2 bg-primary/20 rounded-lg">
+                        <CreditCard className="w-4 h-4 text-primary" />
+                      </div>
+                      Uganda Mobile Money
+                      <span className="text-xs bg-green-100 text-green-800 px-2 py-1 rounded-full font-medium">Recommended</span>
+                    </div>
+                    <div className="text-sm text-muted-foreground">Pay with MTN Money or Airtel Money - Instant & secure payment</div>
+                  </div>
+                </label>
+                <label className="flex items-center space-x-4 cursor-not-allowed opacity-50 bg-muted/10 border border-muted/50 rounded-2xl p-6">
+                  <input
+                    type="radio"
+                    name="paymentMethod"
+                    value="cash_on_delivery"
+                    checked={false}
+                    disabled={true}
+                    className="text-muted-foreground cursor-not-allowed w-5 h-5"
+                  />
+                  <div className="flex-1">
+                    <div className="font-semibold text-muted-foreground flex items-center gap-3 mb-2">
+                      <div className="p-2 bg-muted/20 rounded-lg">
+                        <Package className="w-4 h-4 text-muted-foreground" />
+                      </div>
+                      Cash on Delivery
+                      <span className="text-xs bg-red-100 text-red-800 px-2 py-1 rounded-full font-medium">Unavailable</span>
+                    </div>
+                    <div className="text-sm text-muted-foreground">Currently unavailable - Mobile Money payments only</div>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            {/* Mobile Navigation Buttons */}
+            <div className="lg:hidden flex items-center justify-between pt-6 px-4 border-t border-border/50 mt-6">
+              <button
+                onClick={prevStep}
+                disabled={currentStep === 1}
+                className="inline-flex items-center gap-2 px-6 py-3 text-sm font-medium text-muted-foreground hover:text-foreground disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              >
+                <ChevronLeft className="w-4 h-4" />
+                Previous
+              </button>
+              
+              {currentStep < 3 ? (
+                <button
+                  onClick={nextStep}
+                  disabled={!isStepValid(currentStep)}
+                  className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-primary to-primary/90 text-primary-foreground rounded-2xl font-semibold hover:shadow-lg hover:scale-105 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
+                >
+                  Next
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              ) : (
+                <button
+                  disabled={processing || items.length === 0}
+                  onClick={onPay}
+                  className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-primary to-primary/90 text-primary-foreground rounded-2xl font-semibold hover:shadow-lg hover:scale-105 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
+                >
+                  {processing ? (
+                    <>
+                      <div className="w-4 h-4 border-2 border-primary-foreground/30 border-t-primary-foreground rounded-full animate-spin"></div>
+                      Processing...
+                    </>
+                  ) : (
+                    <>
+                      Complete Order
+                      <Lock className="w-4 h-4" />
+                    </>
+                  )}
+                </button>
+              )}
+            </div>
+          </section>
+
+          {/* Order Summary */}
+          <aside className={`bg-card/50 backdrop-blur-sm rounded-2xl border border-border/50 shadow-xl h-fit sticky top-6 ${
+            currentStep !== 3 ? 'lg:block hidden' : ''
+          }`}>
+            <div className="p-6 border-b border-border/50">
+              <h2 className="text-xl font-semibold text-foreground flex items-center gap-3">
+                <div className="p-2 bg-primary/10 rounded-lg">
+                  <ShoppingCart className="w-5 h-5 text-primary" />
+                </div>
+                Order Summary
+              </h2>
+            </div>
+            
+            <div className="p-6">
+              <div className="space-y-4 mb-6">
+                {items.map((i) => (
+                  <div key={i.id} className="flex gap-3 p-3 bg-muted/20 rounded-xl hover:bg-muted/30 transition-colors">
+                    <div className="w-12 h-16 bg-gradient-to-br from-primary/20 to-primary/5 rounded-lg flex items-center justify-center flex-shrink-0">
+                      <Package className="w-4 h-4 text-primary" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <h3 className="font-semibold text-foreground line-clamp-2 text-sm">{i.name}</h3>
+                      <p className="text-xs text-muted-foreground mt-1">Physical Comic × {i.qty}</p>
+                    </div>
+                    <div className="text-right">
+                      <span className="font-bold text-primary text-sm">{formatPrice(i.price * i.qty)}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              
+              <div className="bg-gradient-to-r from-primary/5 to-primary/10 rounded-xl p-4 mb-6">
+                <div className="flex justify-between items-center">
+                  <span className="text-lg font-bold text-foreground">Total</span>
+                  <span className="text-2xl font-bold text-primary">{formatPrice(subtotal)}</span>
+                </div>
+              </div>
+              
+              <div className="space-y-4">
+                <div className="bg-gradient-to-r from-green-500/10 to-blue-500/10 rounded-xl p-4 border border-green-500/20">
+                  <div className="flex items-center gap-2 text-sm text-foreground mb-2">
+                    <Lock className="w-4 h-4 text-green-600" />
+                    <span className="font-medium">Secure checkout</span>
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    🔒 No account required. Your physical comic order is processed securely with encrypted payment.
+                  </p>
+                </div>
+                
+                <button
+                  disabled={processing || items.length === 0}
+                  onClick={onPay}
+                  className="w-full bg-gradient-to-r from-primary to-primary/90 text-primary-foreground py-4 rounded-2xl font-bold hover:shadow-lg hover:scale-105 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none group"
+                >
+                  <span className="flex items-center justify-center gap-2">
+                    {processing ? (
+                      <>
+                        <div className="w-4 h-4 border-2 border-primary-foreground/30 border-t-primary-foreground rounded-full animate-spin"></div>
+                        Processing...
+                      </>
+                    ) : (
+                      <>
+                        Complete Order
+                        <Lock className="w-4 h-4 group-hover:scale-110 transition-transform" />
+                      </>
+                    )}
+                  </span>
+                </button>
+                
+                <Link 
+                  href="/cart"
+                  className="w-full mt-4 text-center text-primary hover:text-primary/80 transition-colors text-sm font-medium block py-2 rounded-lg hover:bg-primary/5"
+                >
+                  Back to Cart
+                </Link>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
     </main>
   );
 }

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import ComicCard from "@/components/ComicCard";
 import { comics } from "@/lib/data/comics";
+import { Filter, Search, BookOpen } from "lucide-react";
 
 export default async function ComicsPage({
   searchParams,
@@ -15,48 +16,66 @@ export default async function ComicsPage({
     genre.charAt(0).toUpperCase() + genre.slice(1).replace('-', ' ') + ' Comics' : 
     'All Comics';
     
-  const genreEmojis: { [key: string]: string } = {
-    superhero: '🦸‍♂️',
-    manga: '🎌',
-    fantasy: '🧙‍♂️',
-    horror: '👻',
-    'sci-fi': '🚀',
-    adventure: '🗺️',
-    romance: '💕'
-  };
-  
-  const emoji = genre ? genreEmojis[genre] || '📚' : '📚';
+  const genres = [
+    'superhero',
+    'manga', 
+    'fantasy',
+    'horror',
+    'sci-fi',
+    'adventure',
+    'romance'
+  ];
   
   return (
-    <main className="comic-page">
-      <div className="mx-auto max-w-6xl px-4 py-10">
+    <main className="min-h-screen bg-background">
+      <div className="container py-10">
         {/* Header Section */}
         <div className="text-center mb-12">
-          <h1 className="text-5xl font-black comic-title text-black mb-4 transform -rotate-1">
-            {emoji} {genreTitle} {emoji}
+          <div className="inline-flex items-center gap-2 bg-primary/10 text-primary px-4 py-2 rounded-full text-sm font-medium mb-6">
+            <BookOpen className="w-4 h-4" />
+            {filtered.length} Physical Comics Available
+          </div>
+          
+          <h1 className="text-3xl lg:text-5xl font-bold text-foreground mb-6">
+            {genreTitle}
           </h1>
-          <p className="text-xl font-bold text-gray-700 max-w-2xl mx-auto">
+          <p className="text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
             {genre 
-              ? `Discover amazing ${genre.replace('-', ' ')} stories and adventures!`
-              : 'Discover thousands of amazing comics, graphic novels, and manga from every genre!'
+              ? `Explore our curated collection of ${genre.replace('-', ' ')} comics with premium quality printing and authentic collectibles.`
+              : 'Browse our extensive collection of physical comic books from top publishers, featuring premium quality printing and authentic collectibles.'
             }
           </p>
+        </div>
+        
+        {/* Filter Section */}
+        <div className="bg-card border border-border rounded-lg p-6 mb-12">
+          <div className="flex items-center gap-2 mb-4">
+            <Filter className="w-5 h-5 text-muted-foreground" />
+            <h2 className="text-lg font-semibold text-foreground">Filter by Genre</h2>
+          </div>
           
-          {/* Genre Filter Buttons */}
-          <div className="flex flex-wrap justify-center gap-3 mt-8">
+          <div className="flex flex-wrap gap-3">
             <Link 
               href="/comics" 
-              className={`comic-button px-4 py-2 rounded-lg border-2 border-black font-black text-sm transform hover:scale-105 transition-all duration-200 ${!genre ? 'bg-blue-500 text-white' : 'bg-white text-black hover:bg-gray-100'}`}
+              className={`px-4 py-2 rounded-lg font-medium transition-colors ${
+                !genre 
+                  ? 'bg-primary text-primary-foreground' 
+                  : 'bg-muted text-muted-foreground hover:bg-accent hover:text-accent-foreground'
+              }`}
             >
-              📚 ALL
+              All Comics
             </Link>
-            {Object.entries(genreEmojis).map(([genreKey, genreEmoji]) => (
+            {genres.map((genreKey) => (
               <Link 
                 key={genreKey}
                 href={`/comics?genre=${genreKey}`}
-                className={`comic-button px-4 py-2 rounded-lg border-2 border-black font-black text-sm transform hover:scale-105 transition-all duration-200 ${genre === genreKey ? 'bg-red-500 text-white' : 'bg-white text-black hover:bg-gray-100'}`}
+                className={`px-4 py-2 rounded-lg font-medium transition-colors capitalize ${
+                  genre === genreKey 
+                    ? 'bg-primary text-primary-foreground' 
+                    : 'bg-muted text-muted-foreground hover:bg-accent hover:text-accent-foreground'
+                }`}
               >
-                {genreEmoji} {genreKey.toUpperCase().replace('-', ' ')}
+                {genreKey.replace('-', ' ')}
               </Link>
             ))}
           </div>
@@ -64,50 +83,59 @@ export default async function ComicsPage({
 
         {/* Comics Grid */}
         {filtered.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
-            {filtered.map((comic, index) => (
-              <div 
-                key={comic.id} 
-                className={`transform ${index % 3 === 0 ? 'rotate-1' : index % 3 === 1 ? '-rotate-1' : 'rotate-0'} hover:rotate-0 transition-transform duration-300`}
-              >
-                <ComicCard comic={comic} />
-              </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-6">
+            {filtered.map((comic) => (
+              <ComicCard key={comic.id} comic={comic} />
             ))}
           </div>
         ) : (
-          <div className="text-center py-16">
-            <div className="comic-speech-bubble bg-white border-4 border-black rounded-3xl p-8 inline-block transform rotate-1 shadow-2xl">
-              <h3 className="text-2xl font-black comic-title text-black mb-2">No Comics Found!</h3>
-              <p className="text-lg font-bold text-gray-700">
-                We couldn't find any comics in this genre yet. Check back soon for more awesome content!
+          <div className="text-center py-20">
+            <div className="max-w-md mx-auto">
+              <div className="w-16 h-16 bg-muted/50 rounded-full flex items-center justify-center mx-auto mb-6">
+                <Search className="w-8 h-8 text-muted-foreground" />
+              </div>
+              <h3 className="text-2xl font-bold text-foreground mb-3">No Comics Found</h3>
+              <p className="text-muted-foreground mb-6">
+                We couldn't find any comics in this genre. Try browsing all comics or check back later for new additions.
               </p>
               <Link 
                 href="/comics" 
-                className="comic-button bg-blue-500 hover:bg-blue-600 text-white font-black px-6 py-3 rounded-lg border-2 border-black shadow-lg transform hover:scale-105 transition-all duration-200 inline-block mt-4"
+                className="btn-primary"
               >
-                VIEW ALL COMICS
+                <BookOpen className="w-4 h-4" />
+                Browse All Comics
               </Link>
             </div>
           </div>
         )}
         
         {/* Stats Section */}
-        <div className="mt-16 text-center">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-            <div className="comic-info-panel bg-white border-4 border-black rounded-xl p-6 transform rotate-1 hover:rotate-0 transition-transform shadow-lg">
-              <div className="text-3xl font-black comic-title text-red-600 mb-2">{comics.length}+</div>
-              <div className="font-bold text-gray-800">Amazing Comics</div>
+        {filtered.length > 0 && (
+          <div className="mt-20 bg-card/30 rounded-lg p-8">
+            <div className="text-center mb-8">
+              <h2 className="text-2xl font-bold text-foreground mb-2">Collection Statistics</h2>
+              <p className="text-muted-foreground">Discover the breadth of our physical comic collection</p>
             </div>
-            <div className="comic-info-panel bg-white border-4 border-black rounded-xl p-6 transform -rotate-1 hover:rotate-0 transition-transform shadow-lg">
-              <div className="text-3xl font-black comic-title text-blue-600 mb-2">{Object.keys(genreEmojis).length}</div>
-              <div className="font-bold text-gray-800">Different Genres</div>
-            </div>
-            <div className="comic-info-panel bg-white border-4 border-black rounded-xl p-6 transform rotate-1 hover:rotate-0 transition-transform shadow-lg">
-              <div className="text-3xl font-black comic-title text-green-600 mb-2">NEW</div>
-              <div className="font-bold text-gray-800">Comics Added Weekly</div>
+            
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 text-center">
+              <div>
+                <div className="text-3xl font-bold text-primary mb-2">{comics.length}+</div>
+                <div className="text-foreground font-semibold mb-1">Total Comics</div>
+                <div className="text-sm text-muted-foreground">Premium quality prints</div>
+              </div>
+              <div>
+                <div className="text-3xl font-bold text-primary mb-2">{genres.length}</div>
+                <div className="text-foreground font-semibold mb-1">Genres Available</div>
+                <div className="text-sm text-muted-foreground">Something for everyone</div>
+              </div>
+              <div>
+                <div className="text-3xl font-bold text-primary mb-2">4.8</div>
+                <div className="text-foreground font-semibold mb-1">Average Rating</div>
+                <div className="text-sm text-muted-foreground">Highly rated content</div>
+              </div>
             </div>
           </div>
-        </div>
+        )}
       </div>
     </main>
   );

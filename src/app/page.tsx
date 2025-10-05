@@ -3,182 +3,177 @@
 import Link from "next/link";
 import ComicCard from "@/components/ComicCard";
 import { comics, getFeaturedComics } from "@/lib/data/comics";
+import { BookOpen, ArrowRight, Package, Truck, Shield, Star } from "lucide-react";
 
 export default function HomePage() {
-  const featured = getFeaturedComics(3);
+  const featured = getFeaturedComics(6);
+  const genres = [
+    { name: "Superhero", count: comics.filter(c => c.genre === 'superhero').length, href: "/comics?genre=superhero" },
+    { name: "Manga", count: comics.filter(c => c.genre === 'manga').length, href: "/comics?genre=manga" },
+    { name: "Fantasy", count: comics.filter(c => c.genre === 'fantasy').length, href: "/comics?genre=fantasy" },
+    { name: "Horror", count: comics.filter(c => c.genre === 'horror').length, href: "/comics?genre=horror" },
+    { name: "Sci-Fi", count: comics.filter(c => c.genre === 'sci-fi').length, href: "/comics?genre=sci-fi" },
+    { name: "Adventure", count: comics.filter(c => c.genre === 'adventure').length, href: "/comics?genre=adventure" }
+  ];
+
   return (
-    <main className="comic-page">
-      <section className="relative overflow-hidden comic-hero">
-        {/* Comic-style hero background */}
-        <div className="absolute inset-0 bg-gradient-to-br from-blue-500 via-purple-600 to-red-500 opacity-90"></div>
-        <div className="absolute inset-0 comic-halftone"></div>
-        
-        {/* Comic burst elements */}
-        <div className="absolute top-10 left-10 w-20 h-20 bg-yellow-400 rounded-full flex items-center justify-center transform rotate-12 border-4 border-black shadow-lg">
-          <span className="font-black text-lg text-black">POW!</span>
-        </div>
-        <div className="absolute top-20 right-20 w-16 h-16 bg-red-500 rounded-full flex items-center justify-center transform -rotate-12 border-4 border-black shadow-lg">
-          <span className="font-black text-sm text-white">BAM!</span>
-        </div>
-        <div className="absolute bottom-20 left-20 w-24 h-24 bg-blue-400 rounded-full flex items-center justify-center transform rotate-45 border-4 border-black shadow-lg">
-          <span className="font-black text-lg text-white">ZOOM!</span>
-        </div>
-
-        {/* Hero content */}
-        <div className="relative z-10 flex items-center min-h-[60vh]">
-          <div className="mx-auto max-w-6xl px-4 py-16 w-full text-center">
-            <div className="comic-speech-bubble bg-white border-4 border-black rounded-3xl p-8 inline-block transform -rotate-2 shadow-2xl">
-              <h1 className="text-4xl sm:text-6xl font-black text-black mb-4 comic-title transform rotate-1">
-                Welcome to the Ultimate
-                <span className="block text-red-600 transform -rotate-1">Comic Experience!</span>
-              </h1>
-              <p className="text-lg text-gray-800 max-w-2xl mx-auto mb-6 font-bold">
-                Discover thousands of amazing comics, graphic novels, and manga. 
-                From superheroes to sci-fi adventures - your next great read awaits!
-              </p>
-              <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <Link 
-                  href="/comics" 
-                  className="comic-button bg-red-500 hover:bg-red-600 text-white font-black px-8 py-4 rounded-lg border-4 border-black shadow-lg transform hover:scale-105 transition-all duration-200 hover:rotate-1"
-                >
-                  START READING!
-                </Link>
-                <Link 
-                  href="#featured" 
-                  className="comic-button bg-yellow-400 hover:bg-yellow-500 text-black font-black px-8 py-4 rounded-lg border-4 border-black shadow-lg transform hover:scale-105 transition-all duration-200 hover:-rotate-1"
-                >
-                  FEATURED COMICS
-                </Link>
-              </div>
+    <main className="min-h-screen">
+      {/* Hero Section */}
+      <section className="bg-gradient-to-br from-background to-muted/20 py-20 lg:py-32">
+        <div className="container">
+          <div className="max-w-4xl mx-auto text-center">
+            <div className="inline-flex items-center gap-2 bg-primary/10 text-primary px-4 py-2 rounded-full text-sm font-medium mb-8">
+              <Package className="w-4 h-4" />
+              Physical Comic Books
+            </div>
+            
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-foreground mb-6 leading-tight">
+              Premium Physical Comics
+              <span className="block text-gradient">
+                Delivered to Your Door
+              </span>
+            </h1>
+            
+            <p className="text-xl text-muted-foreground max-w-2xl mx-auto mb-10 leading-relaxed">
+              Discover and collect premium physical comic books from top publishers. 
+              High-quality prints, fast delivery, and authentic collectibles.
+            </p>
+            
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <Link 
+                href="/comics" 
+                className="btn-primary text-lg px-8 py-4"
+              >
+                <BookOpen className="w-5 h-5" />
+                Browse Comics
+              </Link>
+              <Link 
+                href="#featured" 
+                className="btn-secondary text-lg px-8 py-4"
+              >
+                View Featured
+                <ArrowRight className="w-5 h-5" />
+              </Link>
             </div>
           </div>
         </div>
       </section>
 
-      <section id="featured" className="mx-auto max-w-6xl px-4 py-12">
-        <div className="text-center mb-8">
-          <h2 className="text-4xl font-black comic-title text-black mb-2 transform -rotate-1">
-            🔥 FEATURED COMICS 🔥
-          </h2>
-          <p className="text-xl font-bold text-gray-700">The hottest comics everyone's talking about!</p>
-        </div>
-        
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-          {featured.map((comic, index) => (
-            <div key={comic.id} className={`transform ${index % 2 === 0 ? 'rotate-1' : '-rotate-1'} hover:rotate-0 transition-transform duration-300`}>
-              <ComicCard comic={comic} />
-            </div>
-          ))}
-        </div>
-        
-        <div className="text-center mt-8">
-          <Link 
-            href="/comics" 
-            className="comic-button bg-blue-500 hover:bg-blue-600 text-white font-black px-6 py-3 rounded-lg border-4 border-black shadow-lg transform hover:scale-105 transition-all duration-200 inline-block"
-          >
-            VIEW ALL COMICS →
-          </Link>
-        </div>
-      </section>
-
-      <section className="bg-gradient-to-r from-purple-400 via-pink-400 to-red-400 border-t-4 border-b-4 border-black py-12">
-        <div className="mx-auto max-w-6xl px-4">
+      {/* Features */}
+      <section className="py-16 bg-card/30">
+        <div className="container">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div className="comic-info-panel bg-white border-4 border-black rounded-xl p-6 transform rotate-1 hover:rotate-0 transition-transform shadow-lg">
-              <h3 className="font-black text-xl mb-2 text-red-600">🦸 SUPERHERO COMICS</h3>
-              <p className="font-bold text-gray-800">Epic adventures with your favorite heroes saving the world!</p>
+            <div className="text-center">
+              <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center mx-auto mb-4">
+                <Package className="w-6 h-6 text-primary" />
+              </div>
+              <h3 className="text-lg font-semibold text-foreground mb-2">Premium Quality</h3>
+              <p className="text-muted-foreground">High-quality physical comic books from verified publishers</p>
             </div>
-            <div className="comic-info-panel bg-white border-4 border-black rounded-xl p-6 transform -rotate-1 hover:rotate-0 transition-transform shadow-lg">
-              <h3 className="font-black text-xl mb-2 text-blue-600">📚 MANGA & ANIME</h3>
-              <p className="font-bold text-gray-800">Amazing stories from Japan with incredible artwork and plots!</p>
+            <div className="text-center">
+              <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center mx-auto mb-4">
+                <Truck className="w-6 h-6 text-primary" />
+              </div>
+              <h3 className="text-lg font-semibold text-foreground mb-2">Fast Delivery</h3>
+              <p className="text-muted-foreground">Free shipping on orders over $50, delivered safely to your door</p>
             </div>
-            <div className="comic-info-panel bg-white border-4 border-black rounded-xl p-6 transform rotate-1 hover:rotate-0 transition-transform shadow-lg">
-              <h3 className="font-black text-xl mb-2 text-green-600">✨ FANTASY & SCI-FI</h3>
-              <p className="font-bold text-gray-800">Journey to other worlds and explore magical realms!</p>
+            <div className="text-center">
+              <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center mx-auto mb-4">
+                <Shield className="w-6 h-6 text-primary" />
+              </div>
+              <h3 className="text-lg font-semibold text-foreground mb-2">Authentic Comics</h3>
+              <p className="text-muted-foreground">100% authentic comics with certificate of authenticity</p>
             </div>
           </div>
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-4 py-12">
-        <div className="text-center mb-8">
-          <h2 className="text-4xl font-black comic-title text-black mb-2 transform rotate-1">
-            📖 BROWSE BY GENRE 📖
-          </h2>
+      {/* Featured Comics */}
+      <section id="featured" className="py-20">
+        <div className="container">
+          <div className="text-center mb-16">
+            <div className="inline-flex items-center gap-2 bg-primary/10 text-primary px-4 py-2 rounded-full text-sm font-medium mb-4">
+              <Star className="w-4 h-4" />
+              Editor's Choice
+            </div>
+            <h2 className="text-3xl lg:text-4xl font-bold text-foreground mb-4">
+              Featured Comics
+            </h2>
+            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+              Handpicked premium comics from our collection of bestsellers and classics
+            </p>
+          </div>
+          
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+            {featured.map((comic) => (
+              <ComicCard key={comic.id} comic={comic} />
+            ))}
+          </div>
+          
+          <div className="text-center">
+            <Link 
+              href="/comics" 
+              className="btn-primary"
+            >
+              <BookOpen className="w-5 h-5" />
+              View All Comics
+            </Link>
+          </div>
         </div>
-        
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          <Link href="/comics?genre=superhero" className="group comic-genre-card">
-            <div className="relative overflow-hidden rounded-2xl border-4 border-black shadow-xl transform hover:scale-105 transition-all duration-300 hover:rotate-1">
-              <div className="h-48 bg-gradient-to-br from-red-500 to-blue-600 flex items-center justify-center">
-                <span className="text-6xl">🦸‍♂️</span>
-              </div>
-              <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-20 transition-all duration-300"></div>
-              <div className="absolute bottom-4 left-4 bg-white rounded-lg px-4 py-2 border-2 border-black shadow-lg">
-                <span className="font-black text-lg text-black">SUPERHERO</span>
-              </div>
-            </div>
-          </Link>
+      </section>
+
+      {/* Categories */}
+      <section className="py-20 bg-card/30">
+        <div className="container">
+          <div className="text-center mb-16">
+            <h2 className="text-3xl lg:text-4xl font-bold text-foreground mb-4">
+              Browse by Genre
+            </h2>
+            <p className="text-lg text-muted-foreground">
+              Find comics that match your interests
+            </p>
+          </div>
           
-          <Link href="/comics?genre=manga" className="group comic-genre-card">
-            <div className="relative overflow-hidden rounded-2xl border-4 border-black shadow-xl transform hover:scale-105 transition-all duration-300 hover:-rotate-1">
-              <div className="h-48 bg-gradient-to-br from-pink-500 to-purple-600 flex items-center justify-center">
-                <span className="text-6xl">🎌</span>
-              </div>
-              <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-20 transition-all duration-300"></div>
-              <div className="absolute bottom-4 left-4 bg-white rounded-lg px-4 py-2 border-2 border-black shadow-lg">
-                <span className="font-black text-lg text-black">MANGA</span>
-              </div>
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+            {genres.map((genre) => (
+              <Link 
+                key={genre.name}
+                href={genre.href}
+                className="bg-card border border-border rounded-lg p-6 text-center hover:border-primary/30 hover:shadow-md transition-all group"
+              >
+                <h3 className="font-semibold text-foreground mb-1 group-hover:text-primary transition-colors">
+                  {genre.name}
+                </h3>
+                <p className="text-sm text-muted-foreground">
+                  {genre.count} comics
+                </p>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Stats */}
+      <section className="py-16">
+        <div className="container">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+            <div>
+              <div className="text-3xl font-bold text-foreground mb-2">{comics.length}+</div>
+              <div className="text-sm text-muted-foreground">Comics Available</div>
             </div>
-          </Link>
-          
-          <Link href="/comics?genre=fantasy" className="group comic-genre-card">
-            <div className="relative overflow-hidden rounded-2xl border-4 border-black shadow-xl transform hover:scale-105 transition-all duration-300 hover:rotate-1">
-              <div className="h-48 bg-gradient-to-br from-green-500 to-teal-600 flex items-center justify-center">
-                <span className="text-6xl">🧙‍♂️</span>
-              </div>
-              <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-20 transition-all duration-300"></div>
-              <div className="absolute bottom-4 left-4 bg-white rounded-lg px-4 py-2 border-2 border-black shadow-lg">
-                <span className="font-black text-lg text-black">FANTASY</span>
-              </div>
+            <div>
+              <div className="text-3xl font-bold text-foreground mb-2">10K+</div>
+              <div className="text-sm text-muted-foreground">Happy Customers</div>
             </div>
-          </Link>
-          
-          <Link href="/comics?genre=sci-fi" className="group comic-genre-card">
-            <div className="relative overflow-hidden rounded-2xl border-4 border-black shadow-xl transform hover:scale-105 transition-all duration-300 hover:-rotate-1">
-              <div className="h-48 bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center">
-                <span className="text-6xl">🚀</span>
-              </div>
-              <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-20 transition-all duration-300"></div>
-              <div className="absolute bottom-4 left-4 bg-white rounded-lg px-4 py-2 border-2 border-black shadow-lg">
-                <span className="font-black text-lg text-black">SCI-FI</span>
-              </div>
+            <div>
+              <div className="text-3xl font-bold text-foreground mb-2">4.8</div>
+              <div className="text-sm text-muted-foreground">Average Rating</div>
             </div>
-          </Link>
-          
-          <Link href="/comics?genre=horror" className="group comic-genre-card">
-            <div className="relative overflow-hidden rounded-2xl border-4 border-black shadow-xl transform hover:scale-105 transition-all duration-300 hover:rotate-1">
-              <div className="h-48 bg-gradient-to-br from-gray-800 to-red-900 flex items-center justify-center">
-                <span className="text-6xl">👻</span>
-              </div>
-              <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-20 transition-all duration-300"></div>
-              <div className="absolute bottom-4 left-4 bg-white rounded-lg px-4 py-2 border-2 border-black shadow-lg">
-                <span className="font-black text-lg text-black">HORROR</span>
-              </div>
+            <div>
+              <div className="text-3xl font-bold text-foreground mb-2">99%</div>
+              <div className="text-sm text-muted-foreground">Satisfaction Rate</div>
             </div>
-          </Link>
-          
-          <Link href="/comics?genre=adventure" className="group comic-genre-card">
-            <div className="relative overflow-hidden rounded-2xl border-4 border-black shadow-xl transform hover:scale-105 transition-all duration-300 hover:-rotate-1">
-              <div className="h-48 bg-gradient-to-br from-yellow-500 to-orange-600 flex items-center justify-center">
-                <span className="text-6xl">🗺️</span>
-              </div>
-              <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-20 transition-all duration-300"></div>
-              <div className="absolute bottom-4 left-4 bg-white rounded-lg px-4 py-2 border-2 border-black shadow-lg">
-                <span className="font-black text-lg text-black">ADVENTURE</span>
-              </div>
-            </div>
-          </Link>
+          </div>
         </div>
       </section>
     </main>

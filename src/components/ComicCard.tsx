@@ -3,98 +3,113 @@
 import Link from "next/link";
 import { Comic } from "@/lib/data/comics";
 import { formatPrice } from "@/lib/data/comics";
+import { Star, Clock } from "lucide-react";
 
 export default function ComicCard({ comic }: { comic: Comic }) {
   const img0 = comic.coverImages?.[0] || "";
   const isDirectImage = /\.(jpg|jpeg|png|webp|gif|svg)(\?.*)?$/i.test(img0);
   
-  // Genre colors and emojis
+  // Clean genre colors without emojis
   const genreStyles = {
-    superhero: { bg: "from-red-400 to-blue-500", emoji: "🦸", color: "text-red-600" },
-    manga: { bg: "from-pink-400 to-purple-500", emoji: "🎌", color: "text-pink-600" },
-    fantasy: { bg: "from-green-400 to-teal-500", emoji: "🧙", color: "text-green-600" },
-    horror: { bg: "from-gray-600 to-red-800", emoji: "👻", color: "text-red-700" },
-    "sci-fi": { bg: "from-blue-400 to-indigo-600", emoji: "🚀", color: "text-blue-600" },
-    adventure: { bg: "from-yellow-400 to-orange-500", emoji: "🗺️", color: "text-orange-600" },
-    romance: { bg: "from-pink-300 to-rose-400", emoji: "💕", color: "text-pink-600" }
+    superhero: { bg: "bg-blue-500/10", color: "text-blue-500", border: "border-blue-500/20" },
+    manga: { bg: "bg-pink-500/10", color: "text-pink-500", border: "border-pink-500/20" },
+    fantasy: { bg: "bg-emerald-500/10", color: "text-emerald-500", border: "border-emerald-500/20" },
+    horror: { bg: "bg-red-500/10", color: "text-red-500", border: "border-red-500/20" },
+    "sci-fi": { bg: "bg-indigo-500/10", color: "text-indigo-500", border: "border-indigo-500/20" },
+    adventure: { bg: "bg-orange-500/10", color: "text-orange-500", border: "border-orange-500/20" },
+    romance: { bg: "bg-rose-500/10", color: "text-rose-500", border: "border-rose-500/20" }
   };
   
   const style = genreStyles[comic.genre] || genreStyles.adventure;
   
   return (
-    <div className="group comic-card-container transform hover:scale-105 hover:rotate-1 transition-all duration-300">
-      <div className="comic-card bg-white rounded-2xl border-4 border-black shadow-xl overflow-hidden hover:shadow-2xl transition-all duration-300">
-        <Link href={`/comics/${comic.slug}`} className="block">
-          {/* Comic Cover */}
-          <div className="relative aspect-[3/4] overflow-hidden">
-            {isDirectImage ? (
-              <>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={img0}
-                  alt={comic.title}
-                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-110"
-                  loading="lazy"
-                />
-                {/* Comic-style overlay gradient */}
-                <div className={`absolute inset-0 bg-gradient-to-t ${style.bg} opacity-20 group-hover:opacity-30 transition-opacity duration-300`}></div>
-              </>
-            ) : (
-              <div className={`h-full w-full flex items-center justify-center bg-gradient-to-br ${style.bg} text-white`}>
-                <div className="text-center">
-                  <div className="text-6xl mb-2">{style.emoji}</div>
-                  <div className="text-sm font-bold">COMIC COVER</div>
-                </div>
+    <Link href={`/comics/${comic.slug}`} className="group block h-full">
+      <div className="bg-card border border-border rounded-lg overflow-hidden h-full flex flex-col hover:shadow-lg transition-all duration-300 hover:border-primary/30">
+        {/* Comic Cover */}
+        <div className="relative aspect-[3/4] overflow-hidden bg-muted/30">
+          {isDirectImage ? (
+            <img
+              src={img0}
+              alt={comic.title}
+              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+              loading="lazy"
+            />
+          ) : (
+            <div className="h-full w-full flex items-center justify-center bg-muted/50">
+              <div className="text-center text-muted-foreground">
+                <div className="text-sm font-medium">Cover Preview</div>
               </div>
-            )}
-            
-            {/* Genre Badge */}
-            <div className="absolute top-3 left-3 bg-white rounded-full px-3 py-1 border-2 border-black shadow-lg transform -rotate-12">
-              <span className="text-xs font-black text-black uppercase">{style.emoji} {comic.genre}</span>
             </div>
-            
-            {/* Rating Badge */}
-            <div className="absolute top-3 right-3 bg-yellow-400 rounded-full px-2 py-1 border-2 border-black shadow-lg transform rotate-12">
-              <span className="text-xs font-black text-black">⭐ {comic.rating}</span>
-            </div>
-            
-            {/* Issue Number (if available) */}
-            {comic.issueNumber && (
-              <div className="absolute bottom-3 left-3 bg-red-500 rounded-lg px-2 py-1 border-2 border-black shadow-lg">
-                <span className="text-xs font-black text-white">#{comic.issueNumber}</span>
-              </div>
-            )}
+          )}
+          
+          {/* Genre Badge */}
+          <div className={`absolute top-3 left-3 ${style.bg} ${style.border} border rounded-full px-3 py-1`}>
+            <span className={`text-xs font-medium ${style.color} capitalize`}>
+              {comic.genre}
+            </span>
           </div>
           
-          {/* Comic Info */}
-          <div className="p-4 bg-white">
-            <div className="mb-2">
-              <h3 className="font-black text-lg line-clamp-2 comic-title text-black group-hover:text-red-600 transition-colors duration-200">
-                {comic.title}
-              </h3>
-            </div>
-            
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-sm font-bold text-gray-600">By {comic.author}</span>
-              <span className="text-sm font-bold text-gray-500">{comic.pageCount}p</span>
-            </div>
-            
-            <div className="text-xs text-gray-600 mb-3 line-clamp-2 font-medium">
-              {comic.shortDescription}
-            </div>
-            
-            {/* Price and Action */}
-            <div className="flex items-center justify-between">
-              <div className="text-lg font-black text-green-600">
-                {formatPrice(comic.price)}
+          {/* Rating Badge */}
+          {comic.rating && (
+            <div className="absolute top-3 right-3 bg-background/90 backdrop-blur-sm rounded-full px-2 py-1 border border-border">
+              <div className="flex items-center gap-1">
+                <Star className="w-3 h-3 fill-yellow-500 text-yellow-500" />
+                <span className="text-xs font-medium text-foreground">{comic.rating}</span>
               </div>
-              <div className="comic-button bg-blue-500 hover:bg-blue-600 text-white font-black px-4 py-2 rounded-lg border-2 border-black shadow-md transform hover:scale-105 transition-all duration-200 text-xs">
-                READ NOW!
-              </div>
+            </div>
+          )}
+          
+          {/* Issue Number */}
+          {comic.issueNumber && (
+            <div className="absolute bottom-3 right-3 bg-primary rounded-md px-2 py-1">
+              <span className="text-xs font-medium text-primary-foreground">#{comic.issueNumber}</span>
+            </div>
+          )}
+        </div>
+        
+        {/* Comic Info */}
+        <div className="p-4 flex-1 flex flex-col">
+          <div className="mb-3">
+            <h3 className="font-semibold text-lg leading-tight text-foreground group-hover:text-primary transition-colors line-clamp-2 mb-2">
+              {comic.title}
+            </h3>
+            <div className="text-sm text-muted-foreground mb-1">
+              by {comic.author}
+            </div>
+            <div className="flex items-center gap-2 text-xs text-muted-foreground">
+              <Clock className="w-3 h-3" />
+              <span>{comic.pageCount} pages</span>
+              <span className="text-border">•</span>
+              <span>Physical Comic</span>
             </div>
           </div>
-        </Link>
+          
+          <p className="text-sm text-muted-foreground mb-4 line-clamp-2 flex-1">
+            {comic.shortDescription}
+          </p>
+          
+          {/* Price */}
+          <div className="flex items-center justify-between pt-3 border-t border-border">
+            <div className="text-xl font-bold text-primary">
+              {formatPrice(comic.price)}
+            </div>
+            
+            <div className="flex items-center gap-1">
+              {[...Array(5)].map((_, i) => (
+                <Star 
+                  key={i} 
+                  className={`w-3 h-3 ${
+                    i < Math.floor(comic.rating) 
+                      ? 'fill-yellow-500 text-yellow-500' 
+                      : 'fill-muted text-muted'
+                  }`} 
+                />
+              ))}
+              <span className="text-xs text-muted-foreground ml-1">({comic.rating})</span>
+            </div>
+          </div>
+        </div>
       </div>
-    </div>
+    </Link>
   );
 }
