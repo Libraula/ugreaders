@@ -4,16 +4,21 @@ import { bearer } from "better-auth/plugins";
 import { NextRequest } from 'next/server';
 import { headers } from "next/headers"
 import { db } from "@/db";
- 
-export const auth = betterAuth({
+
+// Configure auth with conditional database connection
+const authConfig = {
 	database: drizzleAdapter(db, {
-		provider: "sqlite",
+		provider: "sqlite" as const,
 	}),
 	emailAndPassword: {    
 		enabled: true
 	},
-	plugins: [bearer()]
-});
+	plugins: [bearer()],
+	// Use environment secret or fallback for development
+	secret: process.env.BETTER_AUTH_SECRET || 'fallback-dev-secret-key'
+};
+
+export const auth = betterAuth(authConfig);
 
 // Session validation helper
 export async function getCurrentUser(request: NextRequest) {

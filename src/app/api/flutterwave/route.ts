@@ -4,12 +4,18 @@ import { NextRequest, NextResponse } from "next/server";
 const FLW_SECRET_KEY = process.env.FLW_SECRET_KEY;
 const FLW_PUBLIC_KEY = process.env.NEXT_PUBLIC_FLW_PUBLIC_KEY;
 
-if (!FLW_SECRET_KEY) {
-  throw new Error('FLW_SECRET_KEY environment variable is required');
+// Check for required environment variable at runtime, not at module load
+function validateEnvironment() {
+  if (!FLW_SECRET_KEY) {
+    throw new Error('FLW_SECRET_KEY environment variable is required');
+  }
 }
 
 export async function POST(request: NextRequest) {
   try {
+    // Validate environment variables
+    validateEnvironment();
+    
     const body = await request.json();
     const { phone_number, amount, email, customer_name, tx_ref } = body;
 

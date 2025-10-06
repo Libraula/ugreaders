@@ -51,18 +51,32 @@ Set these in your Vercel dashboard under Project Settings > Environment Variable
 # App Configuration
 NEXT_PUBLIC_APP_URL=https://your-domain.vercel.app
 
-# Payment Integration (when ready)
+# Database Configuration (Required for build)
+TURSO_CONNECTION_URL=libsql://your-database-url
+TURSO_AUTH_TOKEN=your-turso-auth-token
+
+# Better Auth Configuration (Required for build)
+BETTER_AUTH_SECRET=your-random-secret-key-here
+
+# Payment Integration - Flutterwave (Required for build)
+FLW_SECRET_KEY=FLWSECK_TEST-your_flutterwave_secret_key
+NEXT_PUBLIC_FLW_PUBLIC_KEY=FLWPUBK_TEST-your_flutterwave_public_key
+
+# Payment Integration - Stripe (Optional)
 NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_live_your_stripe_key
 STRIPE_SECRET_KEY=sk_live_your_stripe_secret_key
 
-# Analytics (optional)
+# Analytics (Optional)
 NEXT_PUBLIC_GA_ID=G-XXXXXXXXXX
 ```
 
 ### Environment Variables Notes:
-- Currently, the app works without payment integration (checkout is UI-only)
-- Payment environment variables are placeholders for future integration
-- The app will deploy and run perfectly without them
+- **Database variables are REQUIRED** for the build to succeed (Turso/LibSQL)
+- **Better Auth secret is REQUIRED** to prevent build warnings
+- **Flutterwave variables are REQUIRED** for the build to succeed (payment API routes)
+- Stripe variables are optional (used for alternative payment integration)
+- For development/testing, you can use placeholder values as shown in .env.example
+- The app includes a local file database for development (file:local.db)
 
 ## Build Configuration
 
