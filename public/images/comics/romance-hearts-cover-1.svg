@@ -1,0 +1,97 @@
+<svg width="400" height="600" viewBox="0 0 400 600" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="romanceGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#e11d48;stop-opacity:1" />
+      <stop offset="30%" style="stop-color:#f43f5e;stop-opacity:1" />
+      <stop offset="70%" style="stop-color:#fb7185;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#fda4af;stop-opacity:1" />
+    </linearGradient>
+    <radialGradient id="heartGlow" cx="50%" cy="50%" r="40%">
+      <stop offset="0%" style="stop-color:#ffffff;stop-opacity:0.8" />
+      <stop offset="100%" style="stop-color:#ffffff;stop-opacity:0" />
+    </radialGradient>
+  </defs>
+  
+  <!-- Background -->
+  <rect width="400" height="600" fill="url(#romanceGradient)"/>
+  
+  <!-- Romantic city skyline silhouette -->
+  <g fill="#000000" opacity="0.3">
+    <rect x="0" y="400" width="50" height="200"/>
+    <rect x="60" y="380" width="40" height="220"/>
+    <rect x="110" y="420" width="30" height="180"/>
+    <rect x="150" y="350" width="60" height="250"/>
+    <rect x="220" y="390" width="35" height="210"/>
+    <rect x="265" y="370" width="45" height="230"/>
+    <rect x="320" y="410" width="40" height="190"/>
+    <rect x="370" y="380" width="30" height="220"/>
+  </g>
+  
+  <!-- Moon -->
+  <circle cx="340" cy="80" r="25" fill="#ffffff" opacity="0.9"/>
+  <circle cx="336" cy="76" r="3" fill="#e2e8f0" opacity="0.5"/>
+  <circle cx="345" cy="85" r="2" fill="#e2e8f0" opacity="0.5"/>
+  <circle cx="338" cy="88" r="1.5" fill="#e2e8f0" opacity="0.5"/>
+  
+  <!-- Stars -->
+  <g fill="#ffffff" opacity="0.8">
+    <polygon points="80,60 82,66 88,66 83,70 85,76 80,72 75,76 77,70 72,66 78,66"/>
+    <polygon points="150,40 151.5,44 156,44 152.5,47 154,51 150,48 146,51 147.5,47 144,44 148.5,44"/>
+    <polygon points="300,45 301,48 304,48 302,50 303,53 300,51 297,53 298,50 296,48 299,48"/>
+    <circle cx="120" cy="100" r="1.5"/>
+    <circle cx="250" cy="70" r="1"/>
+    <circle cx="180" cy="90" r="1"/>
+  </g>
+  
+  <!-- Large decorative hearts -->
+  <g fill="#ffffff" opacity="0.6">
+    <!-- Main heart -->
+    <path d="M 200 200 C 180 180, 140 180, 140 220 C 140 240, 200 280, 200 280 C 200 280, 260 240, 260 220 C 260 180, 220 180, 200 200 Z"/>
+    <!-- Smaller hearts -->
+    <path d="M 80 150 C 70 140, 50 140, 50 160 C 50 170, 80 190, 80 190 C 80 190, 110 170, 110 160 C 110 140, 90 140, 80 150 Z"/>
+    <path d="M 320 180 C 315 175, 305 175, 305 185 C 305 190, 320 205, 320 205 C 320 205, 335 190, 335 185 C 335 175, 325 175, 320 180 Z"/>
+  </g>
+  
+  <!-- Romantic couple silhouettes -->
+  <g fill="#000000" opacity="0.4">
+    <!-- Female figure -->
+    <ellipse cx="180" cy="350" rx="15" ry="18"/> <!-- head -->
+    <path d="M 165 335 Q 180 325 195 335"/> <!-- hair -->
+    <ellipse cx="180" cy="390" rx="12" ry="25"/> <!-- body -->
+    <ellipse cx="165" cy="385" rx="5" ry="15" transform="rotate(-10 165 385)"/> <!-- left arm -->
+    <ellipse cx="195" cy="385" rx="5" ry="15" transform="rotate(10 195 385)"/> <!-- right arm -->
+    <ellipse cx="175" cy="430" rx="5" ry="18"/> <!-- left leg -->
+    <ellipse cx="185" cy="430" rx="5" ry="18"/> <!-- right leg -->
+    
+    <!-- Male figure -->
+    <ellipse cx="220" cy="345" rx="15" ry="18"/> <!-- head -->
+    <ellipse cx="220" cy="385" rx="12" ry="25"/> <!-- body -->
+    <ellipse cx="205" cy="380" rx="5" ry="15" transform="rotate(-5 205 380)"/> <!-- left arm -->
+    <ellipse cx="235" cy="380" rx="5" ry="15" transform="rotate(5 235 380)"/> <!-- right arm -->
+    <ellipse cx="215" cy="425" rx="5" ry="18"/> <!-- left leg -->
+    <ellipse cx="225" cy="425" rx="5" ry="18"/> <!-- right leg -->
+  </g>
+  
+  <!-- Floating hearts -->
+  <g fill="#ffffff" opacity="0.5">
+    <path d="M 100 300 C 98 298, 94 298, 94 302 C 94 304, 100 308, 100 308 C 100 308, 106 304, 106 302 C 106 298, 102 298, 100 300 Z"/>
+    <path d="M 300 320 C 298 318, 294 318, 294 322 C 294 324, 300 328, 300 328 C 300 328, 306 324, 306 322 C 306 318, 302 318, 300 320 Z"/>
+    <path d="M 70 250 C 69 249, 67 249, 67 251 C 67 252, 70 254, 70 254 C 70 254, 73 252, 73 251 C 73 249, 71 249, 70 250 Z"/>
+    <path d="M 330 280 C 329 279, 327 279, 327 281 C 327 282, 330 284, 330 284 C 330 284, 333 282, 333 281 C 333 279, 331 279, 330 280 Z"/>
+  </g>
+  
+  <!-- Glowing effect behind main heart -->
+  <ellipse cx="200" cy="240" rx="80" ry="60" fill="url(#heartGlow)"/>
+  
+  <!-- Title area -->
+  <rect x="20" y="20" width="360" height="90" fill="rgba(0,0,0,0.8)" rx="10"/>
+  <text x="200" y="50" font-family="Times, serif" font-size="28" fill="#fda4af" text-anchor="middle" font-weight="bold" font-style="italic">Romance Hearts</text>
+  <text x="200" y="85" font-family="Times, serif" font-size="18" fill="#ffffff" text-anchor="middle" font-weight="normal">LOVE UNDER THE STARS</text>
+  
+  <!-- Issue info -->
+  <rect x="20" y="520" width="360" height="60" fill="rgba(0,0,0,0.8)" rx="10"/>
+  <text x="40" y="545" font-family="Arial, sans-serif" font-size="16" fill="#ffffff" font-weight="bold">ISSUE #7</text>
+  <text x="40" y="565" font-family="Arial, sans-serif" font-size="14" fill="#cccccc">MIDNIGHT PROMISE</text>
+  <text x="360" y="545" font-family="Arial, sans-serif" font-size="14" fill="#ffffff" text-anchor="end">LOVE COMICS</text>
+  <text x="360" y="565" font-family="Arial, sans-serif" font-size="12" fill="#cccccc" text-anchor="end">UGX 9,500</text>
+</svg>

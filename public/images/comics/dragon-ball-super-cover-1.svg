@@ -1,0 +1,65 @@
+<svg width="400" height="600" viewBox="0 0 400 600" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="dragonGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#f97316;stop-opacity:1" />
+      <stop offset="50%" style="stop-color:#ea580c;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#dc2626;stop-opacity:1" />
+    </linearGradient>
+    <radialGradient id="energyGradient" cx="50%" cy="30%" r="60%">
+      <stop offset="0%" style="stop-color:#fbbf24;stop-opacity:0.9" />
+      <stop offset="70%" style="stop-color:#f59e0b;stop-opacity:0.4" />
+      <stop offset="100%" style="stop-color:#d97706;stop-opacity:0.1" />
+    </radialGradient>
+  </defs>
+  
+  <!-- Background -->
+  <rect width="400" height="600" fill="url(#dragonGradient)"/>
+  
+  <!-- Energy aura -->
+  <circle cx="200" cy="180" r="120" fill="url(#energyGradient)"/>
+  
+  <!-- Character silhouette (Goku-like figure) -->
+  <g fill="#000000" opacity="0.6">
+    <!-- Head -->
+    <circle cx="200" cy="160" r="25"/>
+    <!-- Spiky hair -->
+    <polygon points="175,140 185,120 195,135 205,115 215,135 225,125 220,150 180,150"/>
+    <!-- Body -->
+    <ellipse cx="200" cy="220" rx="20" ry="40"/>
+    <!-- Arms -->
+    <ellipse cx="170" cy="210" rx="8" ry="25" transform="rotate(-20 170 210)"/>
+    <ellipse cx="230" cy="210" rx="8" ry="25" transform="rotate(20 230 210)"/>
+    <!-- Legs -->
+    <ellipse cx="185" cy="280" rx="8" ry="25"/>
+    <ellipse cx="215" cy="280" rx="8" ry="25"/>
+  </g>
+  
+  <!-- Energy effects -->
+  <g stroke="#fbbf24" stroke-width="3" fill="none" opacity="0.7">
+    <circle cx="200" cy="180" r="80"/>
+    <circle cx="200" cy="180" r="100"/>
+    <path d="M 120 100 Q 200 150 280 100"/>
+    <path d="M 100 180 Q 150 200 200 180 Q 250 160 300 180"/>
+    <path d="M 140 260 Q 200 230 260 260"/>
+  </g>
+  
+  <!-- Dragon balls -->
+  <g>
+    <circle cx="80" cy="400" r="15" fill="#fbbf24" stroke="#dc2626" stroke-width="2"/>
+    <text x="80" y="405" font-family="Arial, sans-serif" font-size="14" fill="#dc2626" text-anchor="middle" font-weight="bold">★</text>
+    <circle cx="320" cy="380" r="15" fill="#fbbf24" stroke="#dc2626" stroke-width="2"/>
+    <text x="320" y="385" font-family="Arial, sans-serif" font-size="14" fill="#dc2626" text-anchor="middle" font-weight="bold">★★</text>
+  </g>
+  
+  <!-- Title area -->
+  <rect x="20" y="20" width="360" height="90" fill="rgba(0,0,0,0.8)" rx="10"/>
+  <text x="200" y="50" font-family="Impact, Arial Black, sans-serif" font-size="28" fill="#fbbf24" text-anchor="middle" font-weight="bold">DRAGON BALL</text>
+  <text x="200" y="85" font-family="Impact, Arial Black, sans-serif" font-size="24" fill="#ffffff" text-anchor="middle" font-weight="bold">SUPER</text>
+  
+  <!-- Issue info -->
+  <rect x="20" y="520" width="360" height="60" fill="rgba(0,0,0,0.8)" rx="10"/>
+  <text x="40" y="545" font-family="Arial, sans-serif" font-size="16" fill="#ffffff" font-weight="bold">CHAPTER 85</text>
+  <text x="40" y="565" font-family="Arial, sans-serif" font-size="14" fill="#cccccc">ULTIMATE POWER</text>
+  <text x="360" y="545" font-family="Arial, sans-serif" font-size="14" fill="#ffffff" text-anchor="end">SHUEISHA</text>
+  <text x="360" y="565" font-family="Arial, sans-serif" font-size="12" fill="#cccccc" text-anchor="end">UGX 12,000</text>
+</svg>

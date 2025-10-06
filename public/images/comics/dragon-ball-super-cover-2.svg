@@ -1,0 +1,69 @@
+<svg width="400" height="600" viewBox="0 0 400 600" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="dragonGradient2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#1e40af;stop-opacity:1" />
+      <stop offset="50%" style="stop-color:#3b82f6;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#60a5fa;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  
+  <!-- Background -->
+  <rect width="400" height="600" fill="url(#dragonGradient2)"/>
+  
+  <!-- Energy waves -->
+  <g stroke="#fbbf24" stroke-width="3" fill="none" opacity="0.6">
+    <path d="M 0 100 Q 100 80 200 100 Q 300 120 400 100"/>
+    <path d="M 0 150 Q 100 130 200 150 Q 300 170 400 150"/>
+    <path d="M 0 200 Q 100 180 200 200 Q 300 220 400 200"/>
+    <path d="M 0 450 Q 100 430 200 450 Q 300 470 400 450"/>
+    <path d="M 0 500 Q 100 480 200 500 Q 300 520 400 500"/>
+  </g>
+  
+  <!-- Fighting poses silhouettes -->
+  <g fill="#000000" opacity="0.5">
+    <!-- Fighter 1 -->
+    <circle cx="120" cy="280" r="18"/>
+    <ellipse cx="120" cy="320" rx="12" ry="25"/>
+    <ellipse cx="100" cy="310" rx="6" ry="18" transform="rotate(-30 100 310)"/>
+    <ellipse cx="140" cy="305" rx="6" ry="18" transform="rotate(45 140 305)"/>
+    <ellipse cx="110" cy="360" rx="6" ry="20"/>
+    <ellipse cx="130" cy="360" rx="6" ry="20"/>
+    
+    <!-- Fighter 2 -->
+    <circle cx="280" cy="285" r="18"/>
+    <ellipse cx="280" cy="325" rx="12" ry="25"/>
+    <ellipse cx="260" cy="305" rx="6" ry="18" transform="rotate(-45 260 305)"/>
+    <ellipse cx="300" cy="310" rx="6" ry="18" transform="rotate(30 300 310)"/>
+    <ellipse cx="270" cy="365" rx="6" ry="20"/>
+    <ellipse cx="290" cy="365" rx="6" ry="20"/>
+  </g>
+  
+  <!-- Energy blast between fighters -->
+  <g fill="#fbbf24" opacity="0.8">
+    <ellipse cx="200" cy="300" rx="30" ry="10"/>
+    <ellipse cx="195" cy="300" rx="20" ry="6" fill="#ffffff"/>
+    <ellipse cx="205" cy="300" rx="15" ry="4" fill="#f59e0b"/>
+  </g>
+  
+  <!-- Floating rocks/debris -->
+  <g fill="#6b7280" opacity="0.7">
+    <polygon points="60,180 70,175 75,185 68,190"/>
+    <polygon points="320,160 335,155 340,170 325,175"/>
+    <circle cx="80" cy="400" r="6"/>
+    <ellipse cx="300" cy="420" rx="8" ry="5"/>
+    <polygon points="150,120 160,115 165,125 155,130"/>
+    <polygon points="250,480 265,475 270,490 255,495"/>
+  </g>
+  
+  <!-- Title area -->
+  <rect x="20" y="20" width="360" height="90" fill="rgba(0,0,0,0.8)" rx="10"/>
+  <text x="200" y="50" font-family="Impact, Arial Black, sans-serif" font-size="28" fill="#fbbf24" text-anchor="middle" font-weight="bold">DRAGON BALL</text>
+  <text x="200" y="85" font-family="Impact, Arial Black, sans-serif" font-size="24" fill="#ffffff" text-anchor="middle" font-weight="bold">SUPER</text>
+  
+  <!-- Issue info -->
+  <rect x="20" y="520" width="360" height="60" fill="rgba(0,0,0,0.8)" rx="10"/>
+  <text x="40" y="545" font-family="Arial, sans-serif" font-size="16" fill="#ffffff" font-weight="bold">CHAPTER 86</text>
+  <text x="40" y="565" font-family="Arial, sans-serif" font-size="14" fill="#cccccc">BATTLE OF GODS</text>
+  <text x="360" y="545" font-family="Arial, sans-serif" font-size="14" fill="#ffffff" text-anchor="end">SHUEISHA</text>
+  <text x="360" y="565" font-family="Arial, sans-serif" font-size="12" fill="#cccccc" text-anchor="end">UGX 12,000</text>
+</svg>
